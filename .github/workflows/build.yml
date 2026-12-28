@@ -43,24 +43,7 @@ jobs:
 
       - name: Configure JVM targets
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("source/AI-Studio-Pro/app/build.gradle.kts")
-          text = path.read_text()
-          marker = "    buildFeatures { compose = true }"
-          replacement = """    compileOptions {
-            sourceCompatibility = JavaVersion.VERSION_17
-            targetCompatibility = JavaVersion.VERSION_17
-        }
-        kotlinOptions {
-            jvmTarget = "17"
-        }
-
-        buildFeatures { compose = true }"""
-          if "kotlinOptions" not in text:
-              text = text.replace(marker, replacement)
-              path.write_text(text)
-          PY
+          python3 -c "from pathlib import Path; p=Path('source/AI-Studio-Pro/app/build.gradle.kts'); s=p.read_text(); marker='    buildFeatures { compose = true }'; patch='    compileOptions {\\n        sourceCompatibility = JavaVersion.VERSION_17\\n        targetCompatibility = JavaVersion.VERSION_17\\n    }\\n    kotlinOptions {\\n        jvmTarget = \\\"17\\\"\\n    }\\n\\n'; p.write_text(s.replace(marker, patch + marker) if 'kotlinOptions' not in s else s)"
 
       - name: Build APK
         working-directory: source/AI-Studio-Pro
